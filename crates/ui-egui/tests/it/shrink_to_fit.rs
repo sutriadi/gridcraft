@@ -15,17 +15,19 @@ fn harness() -> Harness {
     s.execute("cell.set", json!({"cell": "A1", "input": "Executive Producer"})).unwrap();
     s.execute("home.formatCells", json!({"range": "A1", "style": shrink})).unwrap();
     s.execute("cell.set", json!({"cell": "A2", "input": "Control Producer"})).unwrap();
+    // Column A's width set by hand (to the default), so the numbers formatted below keep it.
+    s.execute("home.columnWidth", json!({"cols": "A:A", "width": 64})).unwrap();
     s.execute("cell.set", json!({"cell": "A4", "input": "123456789012"})).unwrap();
     s.execute("home.formatCells", json!({"range": "A4", "style": {"num_fmt": "#,##0", "align": {"shrink": true}}})).unwrap();
     s.execute("cell.set", json!({"cell": "A5", "input": "123456789012"})).unwrap();
     s.execute("home.formatCells", json!({"range": "A5", "style": {"num_fmt": "#,##0"}})).unwrap();
     s.execute("selection.set", json!({"range": "H20"})).unwrap();
-    let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1200.0, 800.0)).build_ui_state(
+    let mut h = crate::common::builder().with_size(egui::vec2(1200.0, 800.0)).build_ui_state(
         |ui, app: &mut SheetApp| {
             app.logic(ui.ctx());
             app.ui(ui);
         },
-        SheetApp::new(s, Default::default()),
+        crate::common::app(s),
     );
     h.run_steps(4);
     h
